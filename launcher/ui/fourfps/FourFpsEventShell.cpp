@@ -60,8 +60,19 @@ static QPixmap circlePixmap(const QPixmap& src, int size)
 FourFpsEventShell::FourFpsEventShell(std::function<void()> onSettings, QWidget* parent)
     : QWidget(parent), m_onSettings(std::move(onSettings))
 {
+    Q_INIT_RESOURCE(eventclient);  // fuerza el registro de los logos del evento (icono + titulo)
+
     setObjectName(QStringLiteral("fpsEventShell"));
     setAcceptDrops(true);
+
+    // el launcher del evento usa el icono de Panakistan como identidad
+    QIcon eventIcon(QStringLiteral(":/eventclient/icon_panakistan2.png"));
+    if (!eventIcon.isNull()) {
+        qApp->setWindowIcon(eventIcon);
+        if (window())
+            window()->setWindowIcon(eventIcon);
+    }
+
     loadEvents();
 
     auto* row = new QHBoxLayout(this);
@@ -392,11 +403,6 @@ void FourFpsEventShell::showAccountPanel()
     addOff->setMinimumHeight(40);
     connect(addOff, &QPushButton::clicked, &dlg, [this, name] {
         auto accounts = APPLICATION->accounts();
-        if (!accounts->anyAccountIsValid()) {
-            QMessageBox::warning(this, tr("Cuenta premium necesaria"),
-                                 tr("Para usar cuentas offline primero tienes que iniciar sesión una vez con una cuenta de Microsoft que tenga Minecraft."));
-            return;
-        }
         const QString n = name->text().trimmed();
         if (!QRegularExpression(QStringLiteral("^[A-Za-z0-9_]{3,16}$")).match(n).hasMatch()) {
             QMessageBox::warning(this, tr("Nombre no válido"), tr("Usa de 3 a 16 caracteres: letras, números y guion bajo."));
