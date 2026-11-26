@@ -299,4 +299,23 @@ QCheckBox#fpsToggle { color: #ffffff; font-weight: 600; padding: 4px 0; }
 QToolButton#fpsWardrobeTile { background-color: #141416; color: #e4e4e7; border: 1px solid #2c2c31; border-radius: 8px; padding: 4px; font-size: 8.5pt; text-align: center; }
 QToolButton#fpsWardrobeTile:hover { border-color: #52525b; }
 QToolButton#fpsWardrobeTile:checked { border: 2px solid #ffffff; background-color: #232327; }
+
+/* ===== Event Client: edicion de evento (gris y blanco, segun boceto) ===== */
+QWidget#fpsEventShell, QWidget#fpsEventStage { background-color: #45454a; }
+QWidget#fpsEventRail { background-color: #141416; border-right: 1px solid #2c2c31; }
+QFrame#fpsEventRailSep { background-color: #3a3a3d; border: none; }
+QPushButton#fpsEventCircle { background-color: #2a2a2e; color: #e4e4e7; border: 2px solid transparent; border-radius: 25px; font-weight: 700; font-size: 11pt; }
+QPushButton#fpsEventCircle:hover { border-color: #6b6b73; }
+QPushButton#fpsEventCircle:checked { border: 2px solid #ffffff; background-color: #343438; }
+QPushButton#fpsEventAccount { background-color: #2a2a2e; color: #e4e4e7; border: 1px solid #3a3a3d; border-radius: 25px; }
+QPushButton#fpsEventAccount:hover { border: 1px solid #ffffff; }
+QPushButton#fpsEventGear { background-color: transparent; color: #d4d4d8; border: none; border-radius: 20px; }
+QPushButton#fpsEventGear:hover { background-color: #2a2a2e; color: #ffffff; }
+QFrame#fpsEventTitleCard { background-color: #38383c; border: 1px solid #55555b; border-radius: 14px; }
+QLabel#fpsEventTitleText { color: #ffffff; font-size: 22pt; font-weight: 700; }
+QLabel#fpsEventHint { color: #b4b4bb; font-size: 9pt; }
+QPushButton#fpsEventPlay { background-color: #ffffff; color: #0d0d0e; border: none; border-radius: 14px; font-size: 18pt; font-weight: 800; letter-spacing: 3px; }
+QPushButton#fpsEventPlay:hover { background-color: #e7e7ea; }
+QPushButton#fpsEventPlay:pressed { background-color: #d1d1d6; }
+QDialog#fpsEventAccountDialog { background-color: #141416; border: 1px solid #2c2c31; }
 )QSS"

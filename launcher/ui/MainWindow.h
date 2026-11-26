@@ -257,6 +257,7 @@ class MainWindow : public QMainWindow {
 
     MinecraftInstance* m_selectedInstance = nullptr;
     class FourFpsShell* m_shell = nullptr;
+    class FourFpsEventShell* m_eventShell = nullptr;
     QString m_currentInstIcon;
 
     // managed by the application object

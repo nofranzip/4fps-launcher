@@ -1,0 +1,43 @@
+===========================================================================
+ 4fps Event Client — Kit del evento "Panakistan 2"
+===========================================================================
+
+Esto arma UN SOLO instalador (.exe) con el launcher + la instancia Forge
+1.20.1 + los mods del evento ya adentro. Entra directo al server
+permaquistan.serverprism.online al darle JUGAR.
+
+No instala nada en tu sistema al "armarlo": solo cose los mods (que ya
+tienes descargados) y genera el instalador final.
+
+---------------------------------------------------------------------------
+ CONTENIDO DE ESTA CARPETA
+---------------------------------------------------------------------------
+  launcher\                  -> binarios del 4fps Event Client (portable)
+  instancia\Panakistan 2\    -> instancia Forge 1.20.1 (sus mods se cosen aqui)
+  makensis\makensis.exe      -> compilador del instalador (portable, no se instala)
+  panakistan2.ico            -> icono del evento
+  panakistan2.nsi            -> receta del instalador
+  armar_instalador.bat       -> doble clic para generar el instalador
+
+---------------------------------------------------------------------------
+ COMO USARLO
+---------------------------------------------------------------------------
+  1. Asegurate de tener los mods del evento en:
+         C:\Users\<tu usuario>\Documents\eventos\panaquistan 2\
+     (los mods_parte1.zip, mods_parte2.zip, mods_parte3.zip)
+
+  2. Doble clic en  armar_instalador.bat
+
+  3. Espera. Al terminar queda:
+         EventClient-Panakistan2-Setup.exe
+
+  Ese .exe es el instalador todo-en-uno que repartes a los jugadores.
+
+---------------------------------------------------------------------------
+ NOTAS
+---------------------------------------------------------------------------
+ - El aviso de actualizacion del launcher abre la misma pagina de descargas
+   del 4fps normal (ahi pones tu codigo de permiso).
+ - Para un evento nuevo: duplica esta carpeta, cambia el nombre, el icono,
+   la IP y los mods. (O usa eventclient\eventos.json para agregar eventos.)
+===========================================================================

@@ -387,6 +387,13 @@ include(ECMQtDeclareLoggingCategory)
 ####################################### Program Info #######################################
 
 set(Launcher_APP_BINARY_NAME "4fps" CACHE STRING "Name of the Launcher binary")
+
+# 4fps Event Client: edicion recortada para eventos (misma base, build aparte).
+option(FOURFPS_EVENT_CLIENT "Build the stripped-down 4fps Event Client edition" OFF)
+if(FOURFPS_EVENT_CLIENT)
+    set(Launcher_APP_BINARY_NAME "4fps-event" CACHE STRING "Name of the Launcher binary" FORCE)
+endif()
+
 add_subdirectory(program_info)
 
 ####################################### Install layout #######################################

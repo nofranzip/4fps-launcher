@@ -110,6 +110,7 @@
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/skins/SkinManageDialog.h"
 #include "ui/fourfps/FourFpsShell.h"
+#include "ui/fourfps/FourFpsEventShell.h"
 #include "ui/instanceview/InstanceDelegate.h"
 #include "ui/instanceview/InstanceProxyModel.h"
 #include "ui/instanceview/InstanceView.h"
@@ -493,10 +494,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             APPLICATION->showInstanceWindow(m_selectedInstance, page);
         };
         auto* oldCentral = takeCentralWidget();
+        QWidget* central = nullptr;
+#ifdef FOURFPS_EVENT_CLIENT
+        m_eventShell = new FourFpsEventShell([this] { on_actionSettings_triggered(); }, this);
+        central = m_eventShell;
+#else
         m_shell = new FourFpsShell(hooks, this);
-        oldCentral->setParent(m_shell);
+        central = m_shell;
+#endif
+        oldCentral->setParent(central);
         oldCentral->hide();
-        setCentralWidget(m_shell);
+        setCentralWidget(central);
         // quita del todo las barras de Prism (noticias, instancia, superior) para que no vuelvan al restaurar la ventana
         for (QToolBar* tb : { static_cast<QToolBar*>(ui->mainToolBar), static_cast<QToolBar*>(ui->instanceToolBar),
                               static_cast<QToolBar*>(ui->newsToolBar) }) {
@@ -506,7 +514,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         }
         statusBar()->hide();
         ui->menuBar->hide();
-        m_shell->selectionChanged();
+        if (m_shell)
+            m_shell->selectionChanged();
         resize(qMax(width(), 1180), qMax(height(), 760));
     }
 }

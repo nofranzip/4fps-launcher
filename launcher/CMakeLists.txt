@@ -810,6 +810,8 @@ SET(LAUNCHER_SOURCES
     ui/MainWindow.cpp
     ui/fourfps/FourFpsShell.h
     ui/fourfps/FourFpsShell.cpp
+    ui/fourfps/FourFpsEventShell.h
+    ui/fourfps/FourFpsEventShell.cpp
     ui/fourfps/FourFpsPages.cpp
     ui/fourfps/FourFpsPvp.cpp
     ui/fourfps/FourFpsWardrobe.cpp
@@ -1213,6 +1215,7 @@ qt_add_resources(LAUNCHER_RESOURCES
     resources/flat/flat.qrc
     resources/flat_white/flat_white.qrc
     resources/documents/documents.qrc
+    resources/eventclient/eventclient.qrc
     resources/shaders/shaders.qrc
     "${CMAKE_CURRENT_BINARY_DIR}/../${Launcher_Branding_LogoQRC}"
 )
@@ -1239,6 +1242,9 @@ endif()
 add_library(Launcher_logic STATIC ${LOGIC_SOURCES} ${LAUNCHER_SOURCES} ${LAUNCHER_RESOURCES})
 target_include_directories(Launcher_logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(Launcher_logic PUBLIC LAUNCHER_APPLICATION)
+if(FOURFPS_EVENT_CLIENT)
+    target_compile_definitions(Launcher_logic PUBLIC FOURFPS_EVENT_CLIENT)
+endif()
 
 if(${Launcher_USE_PCH})
     target_precompile_headers(Launcher_logic PRIVATE ${PRECOMPILED_HEADERS})

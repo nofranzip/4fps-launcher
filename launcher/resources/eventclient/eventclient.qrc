@@ -1,0 +1,7 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+ <qresource prefix="/eventclient">
+  <file>icon_panakistan2.png</file>
+  <file>title_panakistan2.png</file>
+ </qresource>
+</RCC>
