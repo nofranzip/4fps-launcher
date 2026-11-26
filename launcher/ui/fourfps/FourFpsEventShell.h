@@ -10,6 +10,9 @@ class QStackedWidget;
 class QLabel;
 class QPushButton;
 class QVBoxLayout;
+class QFrame;
+class QDragEnterEvent;
+class QDropEvent;
 class MinecraftInstance;
 
 // Definicion de un evento: lo que se ve y a donde conecta.
@@ -34,12 +37,20 @@ class FourFpsEventShell : public QWidget {
     void playSelected();
     void showAccountPanel();
     void refreshAccountButton();
+    void chooseModFiles();
+    void installModsFromFiles(const QStringList& paths);
+
+   protected:
+    void dragEnterEvent(QDragEnterEvent* e) override;
+    void dropEvent(QDropEvent* e) override;
 
    private:
     QWidget* buildRail();
     QWidget* buildStage();
     void loadEvents();
+    void refreshModStatus();
     MinecraftInstance* instanceForEvent(const EventDef& ev);
+    QString modsDirForCurrent();
     static QString eventsConfigPath();
 
     std::function<void()> m_onSettings;
@@ -54,4 +65,6 @@ class FourFpsEventShell : public QWidget {
     QLabel* m_titleText = nullptr;
     QPushButton* m_play = nullptr;
     QLabel* m_playHint = nullptr;
+    QFrame* m_modDrop = nullptr;
+    QLabel* m_modStatus = nullptr;
 };

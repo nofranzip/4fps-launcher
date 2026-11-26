@@ -3,9 +3,14 @@
 #include "FourFpsShell.h"     // fps::makeButton / makeLabel / makeCard / repolish
 #include "FourFpsFeatures.h"  // fps::confirmLaunch
 
+#include <QApplication>
 #include <QDialog>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -15,16 +20,19 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSize>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include "Application.h"
 #include "InstanceList.h"
+#include "MMCZip.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/auth/AccountList.h"
 #include "minecraft/auth/MinecraftAccount.h"
@@ -53,6 +61,7 @@ FourFpsEventShell::FourFpsEventShell(std::function<void()> onSettings, QWidget* 
     : QWidget(parent), m_onSettings(std::move(onSettings))
 {
     setObjectName(QStringLiteral("fpsEventShell"));
+    setAcceptDrops(true);
     loadEvents();
 
     auto* row = new QHBoxLayout(this);
@@ -242,6 +251,30 @@ QWidget* FourFpsEventShell::buildStage()
     v->addWidget(m_playHint, 0, Qt::AlignHCenter);
 
     v->addStretch(2);
+
+    // zona para instalar los mods del evento (arrastrar y soltar)
+    m_modDrop = fps::makeCard(stage, QStringLiteral("fpsEventModCard"));
+    m_modDrop->setMaximumWidth(560);
+    auto* mv = new QVBoxLayout(m_modDrop);
+    mv->setContentsMargins(20, 14, 20, 14);
+    mv->setSpacing(4);
+    auto* mTitle = fps::makeLabel(tr("Instalar mods del evento"), QStringLiteral("fpsEventModTitle"), m_modDrop);
+    mTitle->setAlignment(Qt::AlignCenter);
+    mv->addWidget(mTitle);
+    auto* mHint = fps::makeLabel(tr("Arrastra aquí los archivos .zip de los mods (o haz clic para elegirlos)."),
+                                 QStringLiteral("fpsEventModHint"), m_modDrop);
+    mHint->setAlignment(Qt::AlignCenter);
+    mHint->setWordWrap(true);
+    mv->addWidget(mHint);
+    m_modStatus = fps::makeLabel(QString(), QStringLiteral("fpsEventModStatus"), m_modDrop);
+    m_modStatus->setAlignment(Qt::AlignCenter);
+    mv->addWidget(m_modStatus);
+    auto* pick = fps::makeButton(tr("Elegir archivos de mods..."), QString(), false, m_modDrop);
+    connect(pick, &QPushButton::clicked, this, &FourFpsEventShell::chooseModFiles);
+    mv->addWidget(pick, 0, Qt::AlignHCenter);
+    v->addWidget(m_modDrop, 0, Qt::AlignHCenter);
+
+    v->addStretch(2);
     return stage;
 }
 
@@ -266,6 +299,7 @@ void FourFpsEventShell::selectEvent(int index)
     }
     if (m_playHint)
         m_playHint->setText(tr("Minecraft %1 · %2").arg(ev.mcVersion, ev.server));
+    refreshModStatus();
 }
 
 MinecraftInstance* FourFpsEventShell::instanceForEvent(const EventDef& ev)
@@ -398,4 +432,116 @@ void FourFpsEventShell::refreshAccountButton()
         m_accountBtn->setToolTip(def->profileName().isEmpty() ? tr("Cuenta") : def->profileName());
     else
         m_accountBtn->setToolTip(tr("Iniciar sesión"));
+}
+
+QString FourFpsEventShell::modsDirForCurrent()
+{
+    if (m_current < 0 || m_current >= m_events.size())
+        return QString();
+    auto* inst = instanceForEvent(m_events[m_current]);
+    if (!inst)
+        return QString();
+    return QDir(inst->gameRoot()).filePath(QStringLiteral("mods"));
+}
+
+void FourFpsEventShell::refreshModStatus()
+{
+    if (!m_modStatus)
+        return;
+    const QString dir = modsDirForCurrent();
+    if (dir.isEmpty()) {
+        m_modStatus->setText(tr("Instala el evento primero para poder añadir los mods."));
+        return;
+    }
+    const int n = QDir(dir).entryList(QStringList() << QStringLiteral("*.jar"), QDir::Files).size();
+    if (n > 0)
+        m_modStatus->setText(tr("%1 mods instalados ✓").arg(n));
+    else
+        m_modStatus->setText(tr("Aún no hay mods. Arrastra los .zip del evento aquí."));
+}
+
+void FourFpsEventShell::chooseModFiles()
+{
+    const QStringList paths = QFileDialog::getOpenFileNames(
+        this, tr("Elige los archivos de mods del evento"), QString(),
+        tr("Mods del evento (*.zip *.jar)"));
+    if (!paths.isEmpty())
+        installModsFromFiles(paths);
+}
+
+void FourFpsEventShell::installModsFromFiles(const QStringList& paths)
+{
+    const QString dir = modsDirForCurrent();
+    if (dir.isEmpty()) {
+        QMessageBox::warning(this, tr("Falta la instancia del evento"),
+                             tr("No encontré la instancia del evento. Reinstala el Event Client y vuelve a intentar."));
+        return;
+    }
+    QDir().mkpath(dir);
+
+    setEnabled(false);
+    QApplication::setOverrideCursor(Qt::BusyCursor);
+    if (m_modStatus)
+        m_modStatus->setText(tr("Instalando mods, espera…"));
+    QApplication::processEvents();
+
+    QStringList errors;
+    for (const QString& p : paths) {
+        QFileInfo fi(p);
+        const QString suf = fi.suffix().toLower();
+        if (suf == QStringLiteral("zip")) {
+            auto r = MMCZip::extractDir(p, dir);
+            if (!r.has_value())
+                errors << fi.fileName();
+        } else if (suf == QStringLiteral("jar")) {
+            const QString dst = QDir(dir).filePath(fi.fileName());
+            QFile::remove(dst);
+            if (!QFile::copy(p, dst))
+                errors << fi.fileName();
+        } else {
+            errors << fi.fileName() + tr(" (no es .zip ni .jar)");
+        }
+        QApplication::processEvents();
+    }
+
+    QApplication::restoreOverrideCursor();
+    setEnabled(true);
+    refreshModStatus();
+
+    if (!errors.isEmpty())
+        QMessageBox::warning(this, tr("Algunos no se pudieron instalar"),
+                             tr("No se pudieron instalar:\n%1").arg(errors.join(QStringLiteral("\n"))));
+    else
+        QMessageBox::information(this, tr("Mods instalados"),
+                                 tr("¡Listo! Los mods del evento quedaron instalados. Ya puedes darle a JUGAR."));
+}
+
+void FourFpsEventShell::dragEnterEvent(QDragEnterEvent* e)
+{
+    if (!e->mimeData()->hasUrls())
+        return;
+    for (const QUrl& u : e->mimeData()->urls()) {
+        if (!u.isLocalFile())
+            continue;
+        const QString s = u.toLocalFile().toLower();
+        if (s.endsWith(QStringLiteral(".zip")) || s.endsWith(QStringLiteral(".jar"))) {
+            e->acceptProposedAction();
+            return;
+        }
+    }
+}
+
+void FourFpsEventShell::dropEvent(QDropEvent* e)
+{
+    QStringList paths;
+    for (const QUrl& u : e->mimeData()->urls()) {
+        if (!u.isLocalFile())
+            continue;
+        const QString s = u.toLocalFile();
+        const QString l = s.toLower();
+        if (l.endsWith(QStringLiteral(".zip")) || l.endsWith(QStringLiteral(".jar")))
+            paths << s;
+    }
+    if (!paths.isEmpty())
+        installModsFromFiles(paths);
 }

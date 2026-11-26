@@ -318,4 +318,8 @@ QPushButton#fpsEventPlay { background-color: #ffffff; color: #0d0d0e; border: no
 QPushButton#fpsEventPlay:hover { background-color: #e7e7ea; }
 QPushButton#fpsEventPlay:pressed { background-color: #d1d1d6; }
 QDialog#fpsEventAccountDialog { background-color: #141416; border: 1px solid #2c2c31; }
+QFrame#fpsEventModCard { background-color: #38383c; border: 1px dashed #6b6b73; border-radius: 12px; }
+QLabel#fpsEventModTitle { color: #ffffff; font-size: 11pt; font-weight: 600; }
+QLabel#fpsEventModHint { color: #b4b4bb; font-size: 8.5pt; }
+QLabel#fpsEventModStatus { color: #e4e4e7; font-size: 9pt; }
 )QSS"
