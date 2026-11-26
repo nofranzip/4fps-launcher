@@ -1,0 +1,4 @@
+;!@Install@!UTF-8!
+Title="4fps Event Client - Panakistan 2"
+BeginPrompt="Se instalara el cliente del evento Panakistan 2 con todos los mods ya incluidos. Elige la carpeta donde dejarlo (ej: C:\\4fps-event). Al terminar, abre 4fps.exe."
+;!@InstallEnd@!

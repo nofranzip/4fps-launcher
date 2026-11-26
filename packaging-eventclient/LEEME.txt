@@ -1,43 +1,43 @@
 ===========================================================================
- 4fps Event Client — Kit del evento "Panakistan 2"
+ 4fps Event Client - KIT del evento "Panakistan 2"
 ===========================================================================
 
-Esto arma UN SOLO instalador (.exe) con el launcher + la instancia Forge
-1.20.1 + los mods del evento ya adentro. Entra directo al server
-permaquistan.serverprism.online al darle JUGAR.
+Esto genera UN SOLO instalador (.exe) con el cliente + los mods del evento
+YA metidos adentro. El jugador lo instala y entra directo al server, sin
+descargar mods ni configurar nada.
 
-No instala nada en tu sistema al "armarlo": solo cose los mods (que ya
-tienes descargados) y genera el instalador final.
-
----------------------------------------------------------------------------
- CONTENIDO DE ESTA CARPETA
----------------------------------------------------------------------------
-  launcher\                  -> binarios del 4fps Event Client (portable)
-  instancia\Panakistan 2\    -> instancia Forge 1.20.1 (sus mods se cosen aqui)
-  makensis\makensis.exe      -> compilador del instalador (portable, no se instala)
-  panakistan2.ico            -> icono del evento
-  panakistan2.nsi            -> receta del instalador
-  armar_instalador.bat       -> doble clic para generar el instalador
+NO necesitas instalar ningun programa: las herramientas van incluidas.
 
 ---------------------------------------------------------------------------
- COMO USARLO
+ COMO ARMARLO (lo haces tu, una vez)
 ---------------------------------------------------------------------------
-  1. Asegurate de tener los mods del evento en:
-         C:\Users\<tu usuario>\Documents\eventos\panaquistan 2\
-     (los mods_parte1.zip, mods_parte2.zip, mods_parte3.zip)
+ 1. Ten los mods del evento en:
+        C:\Users\<tu usuario>\Documents\eventos\panaquistan 2\
+    (los mods_parte1.zip, mods_parte2.zip, mods_parte3.zip)
 
-  2. Doble clic en  armar_instalador.bat
+ 2. Doble clic en:  armar_instalador.bat
+    - Mete los mods dentro de la instancia.
+    - Empaqueta todo.
+    - Genera:  EventClient-Panakistan2-Setup.exe
 
-  3. Espera. Al terminar queda:
-         EventClient-Panakistan2-Setup.exe
-
-  Ese .exe es el instalador todo-en-uno que repartes a los jugadores.
+ Ese .exe es el que repartes a los jugadores.
 
 ---------------------------------------------------------------------------
- NOTAS
+ QUE HACE EL JUGADOR
 ---------------------------------------------------------------------------
- - El aviso de actualizacion del launcher abre la misma pagina de descargas
-   del 4fps normal (ahi pones tu codigo de permiso).
- - Para un evento nuevo: duplica esta carpeta, cambia el nombre, el icono,
-   la IP y los mods. (O usa eventclient\eventos.json para agregar eventos.)
+ 1. Abre EventClient-Panakistan2-Setup.exe
+ 2. Elige la carpeta donde instalarlo (ej: C:\4fps-event)
+ 3. Abre 4fps.exe  ->  inicia sesion (premium o no premium)  ->  JUGAR
+ 4. Entra DIRECTO a permaquistan.serverprism.online con los mods puestos.
+
+ (Opcional: dentro de la carpeta hay "Crear acceso directo.bat" para dejar
+  un icono en el Escritorio.)
+
+---------------------------------------------------------------------------
+ CONTENIDO DE ESTE KIT
+---------------------------------------------------------------------------
+ launcher\                 -> el cliente portable (exe + instancia del evento)
+ herramientas\             -> 7za.exe y 7z.sfx (para armar el .exe, no se instalan)
+ config.txt                -> textos del instalador
+ armar_instalador.bat      -> doble clic para generar el instalador
 ===========================================================================
