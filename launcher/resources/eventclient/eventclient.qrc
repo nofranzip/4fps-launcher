@@ -3,5 +3,6 @@
  <qresource prefix="/eventclient">
   <file>icon_panakistan2.png</file>
   <file>title_panakistan2.png</file>
+  <file>bg_panakistan2.png</file>
  </qresource>
 </RCC>

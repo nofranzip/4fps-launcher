@@ -25,6 +25,7 @@ struct EventDef {
     QString loader;        // ej "forge"
     QString server;        // ej "permaquistan.serverprism.online"
     QString instanceName;  // nombre de la instancia a lanzar (mods ya incluidos)
+    QString background;    // imagen de fondo del evento (vacio = gris)
 };
 
 class FourFpsEventShell : public QWidget {
@@ -60,6 +61,7 @@ class FourFpsEventShell : public QWidget {
     QVBoxLayout* m_railEvents = nullptr;
     QList<QPushButton*> m_eventButtons;
     QPushButton* m_accountBtn = nullptr;
+    QWidget* m_stage = nullptr;
 
     QLabel* m_titleImg = nullptr;
     QLabel* m_titleText = nullptr;

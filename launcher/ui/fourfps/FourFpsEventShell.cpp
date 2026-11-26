@@ -27,6 +27,7 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSize>
+#include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -38,6 +39,7 @@
 #include "minecraft/auth/MinecraftAccount.h"
 #include "minecraft/launch/MinecraftTarget.h"
 #include "ui/dialogs/MSALoginDialog.h"
+#include "ui/dialogs/skins/SkinManageDialog.h"
 
 // Recorta una imagen cuadrada a un circulo del tamano dado (para el riel de eventos).
 static QPixmap circlePixmap(const QPixmap& src, int size)
@@ -64,15 +66,7 @@ FourFpsEventShell::FourFpsEventShell(std::function<void()> onSettings, QWidget* 
 
     setObjectName(QStringLiteral("fpsEventShell"));
     setAcceptDrops(true);
-
-    // el launcher del evento usa el icono de Panakistan como identidad
-    QIcon eventIcon(QStringLiteral(":/eventclient/icon_panakistan2.png"));
-    if (!eventIcon.isNull()) {
-        qApp->setWindowIcon(eventIcon);
-        if (window())
-            window()->setWindowIcon(eventIcon);
-    }
-
+    // el icono del launcher es el "4" circular (el del exe); Panakistan va solo dentro.
     loadEvents();
 
     auto* row = new QHBoxLayout(this);
@@ -88,6 +82,11 @@ FourFpsEventShell::FourFpsEventShell(std::function<void()> onSettings, QWidget* 
     auto* accounts = APPLICATION->accounts();
     connect(accounts, &AccountList::listChanged, this, &FourFpsEventShell::refreshAccountButton);
     connect(accounts, &AccountList::defaultAccountChanged, this, &FourFpsEventShell::refreshAccountButton);
+
+    QTimer::singleShot(0, this, [this] {
+        if (window())
+            window()->setWindowTitle(QStringLiteral("4fps Event Client"));
+    });
 }
 
 QString FourFpsEventShell::eventsConfigPath()
@@ -108,6 +107,7 @@ void FourFpsEventShell::loadEvents()
     def.loader = QStringLiteral("forge");
     def.server = QStringLiteral("permaquistan.serverprism.online");
     def.instanceName = QStringLiteral("Panakistan 2");
+    def.background = QStringLiteral(":/eventclient/bg_panakistan2.png");
     m_events.append(def);
 
     // eventos.json opcional: permite agregar mas eventos sin recompilar.
@@ -128,6 +128,7 @@ void FourFpsEventShell::loadEvents()
             e.loader = o.value(QStringLiteral("loader")).toString();
             e.server = o.value(QStringLiteral("server")).toString();
             e.instanceName = o.value(QStringLiteral("instanceName")).toString(e.name);
+            e.background = o.value(QStringLiteral("background")).toString();
             // si ya existe un evento con ese id, lo reemplaza
             bool replaced = false;
             for (auto& existing : m_events)
@@ -208,6 +209,7 @@ QWidget* FourFpsEventShell::buildStage()
 {
     auto* stage = new QWidget(this);
     stage->setObjectName(QStringLiteral("fpsEventStage"));
+    m_stage = stage;
     auto* v = new QVBoxLayout(stage);
     v->setContentsMargins(28, 18, 28, 28);
     v->setSpacing(0);
@@ -310,6 +312,15 @@ void FourFpsEventShell::selectEvent(int index)
     }
     if (m_playHint)
         m_playHint->setText(tr("Minecraft %1 · %2").arg(ev.mcVersion, ev.server));
+
+    // fondo del evento (o gris si no tiene)
+    if (m_stage) {
+        if (!ev.background.isEmpty() && !QPixmap(ev.background).isNull())
+            m_stage->setStyleSheet(
+                QStringLiteral("QWidget#fpsEventStage { border-image: url(%1) 0 0 0 0 stretch stretch; }").arg(ev.background));
+        else
+            m_stage->setStyleSheet(QString());
+    }
     refreshModStatus();
 }
 
@@ -365,6 +376,34 @@ void FourFpsEventShell::showAccountPanel()
     auto* v = new QVBoxLayout(&dlg);
     v->setContentsMargins(24, 22, 24, 22);
     v->setSpacing(10);
+
+    // si ya hay cuenta: cara + nombre + cambiar skin
+    auto current = APPLICATION->accounts()->defaultAccount();
+    if (current) {
+        auto* hdr = new QHBoxLayout();
+        auto* faceLbl = new QLabel(&dlg);
+        faceLbl->setPixmap(circlePixmap(current->getFace(48, 48), 48));
+        faceLbl->setFixedSize(48, 48);
+        hdr->addWidget(faceLbl);
+        auto* nameLbl = fps::makeLabel(current->profileName().isEmpty() ? tr("Jugador") : current->profileName(),
+                                       QStringLiteral("fpsSectionTitle"), &dlg);
+        hdr->addWidget(nameLbl, 1);
+        v->addLayout(hdr);
+        auto* skinBtn = fps::makeButton(tr("Cambiar skin"), QString(), false, &dlg);
+        connect(skinBtn, &QPushButton::clicked, &dlg, [this, &dlg, current] {
+            SkinManageDialog skin(&dlg, current);
+            skin.exec();
+            refreshAccountButton();
+        });
+        v->addWidget(skinBtn);
+        auto* sepTop = new QFrame(&dlg);
+        sepTop->setObjectName(QStringLiteral("fpsSeparator"));
+        sepTop->setFixedHeight(1);
+        v->addSpacing(4);
+        v->addWidget(sepTop);
+        v->addSpacing(4);
+        v->addWidget(fps::makeLabel(tr("Cambiar de cuenta"), QStringLiteral("fpsSectionTitle"), &dlg));
+    }
 
     v->addWidget(fps::makeLabel(tr("Premium"), QStringLiteral("fpsSectionTitle"), &dlg));
     auto* info = fps::makeLabel(tr("Se abre la ventana de Microsoft en tu navegador. Tu contraseña nunca pasa por el launcher."),
@@ -434,10 +473,17 @@ void FourFpsEventShell::refreshAccountButton()
         return;
     auto* accounts = APPLICATION->accounts();
     auto def = accounts->defaultAccount();
-    if (def)
+    if (def) {
+        QPixmap face = def->getFace(44, 44);
+        if (!face.isNull())
+            m_accountBtn->setIcon(QIcon(circlePixmap(face, 44)));
+        else
+            m_accountBtn->setIcon(QIcon::fromTheme(QStringLiteral("accounts")));
         m_accountBtn->setToolTip(def->profileName().isEmpty() ? tr("Cuenta") : def->profileName());
-    else
+    } else {
+        m_accountBtn->setIcon(QIcon::fromTheme(QStringLiteral("accounts")));
         m_accountBtn->setToolTip(tr("Iniciar sesión"));
+    }
 }
 
 QString FourFpsEventShell::modsDirForCurrent()
