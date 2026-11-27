@@ -179,10 +179,12 @@ class FourFpsShell : public QWidget {
     void updateBottom();
     void scheduleRebuild();
     void showPage(int i);
+    void ensurePage(int i);  // construye una página perezosa la primera vez que se abre
     static QString loaderOf(MinecraftInstance* inst);
     static QString mcVersionOf(MinecraftInstance* inst);
 
     FourFpsHooks m_hooks;
+    QHash<int, bool> m_pageBuilt;  // páginas diferidas: false = aún no construida
     QStackedWidget* m_stack = nullptr;
     QButtonGroup* m_nav = nullptr;
     QList<QPushButton*> m_navButtons;

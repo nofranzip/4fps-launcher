@@ -528,9 +528,14 @@ FourFpsShell::FourFpsShell(FourFpsHooks hooks, QWidget* parent) : QWidget(parent
     m_stack->addWidget(buildModsPage());       // 3
     m_stack->addWidget(buildFilesPage());      // 4
     m_stack->addWidget(buildServersPage());    // 5
-    m_stack->addWidget(buildSkinsPage());      // 6
-    m_stack->addWidget(buildRenderPage());     // 7
-    m_stack->addWidget(buildProfilePage());    // 8
+    // Páginas pesadas = perezosas: se construyen al entrar, para que el launcher
+    // abra rápido y no se congele al arrancar.
+    m_stack->addWidget(new QWidget(this));     // 6 skins (perezosa)
+    m_stack->addWidget(new QWidget(this));     // 7 render 3D (perezosa)
+    m_stack->addWidget(new QWidget(this));     // 8 perfil (perezosa)
+    m_pageBuilt[6] = false;
+    m_pageBuilt[7] = false;
+    m_pageBuilt[8] = false;
     m_galleryPage = fps::buildGalleryPage(this);
     m_stack->addWidget(m_galleryPage);         // 9
     rv->addWidget(fps::buildUpdateBanner(right));
@@ -704,8 +709,36 @@ QWidget* FourFpsShell::buildSidebar()
     return side;
 }
 
+void FourFpsShell::ensurePage(int i)
+{
+    if (m_pageBuilt.value(i, true))  // ya construida o no es perezosa
+        return;
+    QWidget* w = nullptr;
+    switch (i) {
+        case 6:
+            w = buildSkinsPage();
+            break;
+        case 7:
+            w = buildRenderPage();
+            break;
+        case 8:
+            w = buildProfilePage();
+            break;
+        default:
+            return;
+    }
+    QWidget* placeholder = m_stack->widget(i);
+    m_stack->insertWidget(i, w);  // w queda en i; el placeholder pasa a i+1
+    if (placeholder) {
+        m_stack->removeWidget(placeholder);
+        placeholder->deleteLater();
+    }
+    m_pageBuilt[i] = true;
+}
+
 void FourFpsShell::showPage(int i)
 {
+    ensurePage(i);
     m_stack->setCurrentIndex(i);
     const int nav = i == 7 ? 6 : i == 8 ? 7 : i == 9 ? 8 : i;
     if (nav >= 0 && nav < m_navButtons.size())
