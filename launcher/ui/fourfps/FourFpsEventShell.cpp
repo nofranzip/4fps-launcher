@@ -19,6 +19,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPainter>
@@ -32,6 +33,7 @@
 #include <QVBoxLayout>
 
 #include "Application.h"
+#include "DesktopServices.h"
 #include "InstanceList.h"
 #include "MMCZip.h"
 #include "minecraft/MinecraftInstance.h"
@@ -180,6 +182,26 @@ QWidget* FourFpsEventShell::buildRail()
             btn->setText(ev.name.left(2).toUpper());
         }
         connect(btn, &QPushButton::clicked, this, [this, i] { selectEvent(i); });
+        // clic derecho -> editar la instancia del evento (edición normal de Prism)
+        btn->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(btn, &QWidget::customContextMenuRequested, this, [this, i, btn](const QPoint& p) {
+            if (i < 0 || i >= m_events.size())
+                return;
+            QMenu menu(this);
+            QAction* edit = menu.addAction(QIcon::fromTheme(QStringLiteral("settings")), tr("Editar instancia / Ajustes"));
+            QAction* folder = menu.addAction(QIcon::fromTheme(QStringLiteral("viewfolder")), tr("Abrir carpeta de la instancia"));
+            QAction* chosen = menu.exec(btn->mapToGlobal(p));
+            auto* inst = instanceForEvent(m_events[i]);
+            if (!inst) {
+                QMessageBox::warning(this, tr("Falta la instancia"),
+                                     tr("No encontré la instancia \"%1\". Reinstala el Event Client.").arg(m_events[i].instanceName));
+                return;
+            }
+            if (chosen == edit)
+                APPLICATION->showInstanceWindow(inst);
+            else if (chosen == folder)
+                DesktopServices::openPath(inst->instanceRoot());
+        });
         m_eventButtons.append(btn);
         m_railEvents->addWidget(btn, 0, Qt::AlignHCenter);
     }
