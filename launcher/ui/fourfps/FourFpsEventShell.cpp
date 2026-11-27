@@ -361,6 +361,25 @@ void FourFpsEventShell::playSelected()
     }
     if (inst->isRunning())
         return;
+
+    // RAM: sin auto-RAM. Por defecto, la mitad de la RAM del PC (una sola vez).
+    {
+        auto* s = inst->settings();
+        if (!s->contains("FourFpsEventRamSet"))
+            s->registerSetting("FourFpsEventRamSet", false);
+        if (!s->get("FourFpsEventRamSet").toBool()) {
+            const qint64 total = fps::detectHardware().ramMb;
+            if (total > 0) {
+                int half = int(total / 2);
+                half = qMax(1024, (half / 512) * 512);  // múltiplo de 512, mínimo 1 GB
+                s->set("OverrideMemory", true);
+                s->set("MaxMemAlloc", half);
+                s->set("MinMemAlloc", qMax(512, qMin(2048, half / 2)));
+            }
+            s->set("FourFpsEventRamSet", true);
+        }
+    }
+
     if (!fps::confirmLaunch(this, inst))
         return;
 
