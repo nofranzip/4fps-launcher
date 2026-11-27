@@ -1630,6 +1630,11 @@ void Application::addRunningInstance()
     m_runningInstances++;
     if (m_runningInstances == 1) {
         emit updateAllowedChanged(false);
+#if defined Q_OS_WIN32
+        // 4fps: cederle CPU a Minecraft. Mientras hay un juego corriendo, el launcher
+        // baja su propia prioridad para que Windows priorice el juego y el launcher no compita.
+        SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
+#endif
     }
 }
 
@@ -1642,6 +1647,10 @@ void Application::subRunningInstance()
     m_runningInstances--;
     if (m_runningInstances == 0) {
         emit updateAllowedChanged(true);
+#if defined Q_OS_WIN32
+        // 4fps: ya no hay juegos corriendo, el launcher recupera su prioridad normal.
+        SetPriorityClass(GetCurrentProcess(), NORMAL_PRIORITY_CLASS);
+#endif
     }
 }
 
