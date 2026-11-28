@@ -61,6 +61,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QScrollArea>
 #include <QKeyEvent>
 #include <QLabel>
 #include <functional>
@@ -504,7 +505,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 #endif
         oldCentral->setParent(central);
         oldCentral->hide();
-        setCentralWidget(central);
+        // Ventana redimensionable (monitores chicos / de tubo): el contenido va en un
+        // área con scroll, así la ventana se puede achicar sin que se corte nada.
+        auto* scrollRoot = new QScrollArea(this);
+        scrollRoot->setObjectName(QStringLiteral("fpsScrollRoot"));
+        scrollRoot->setWidgetResizable(true);
+        scrollRoot->setFrameShape(QFrame::NoFrame);
+        scrollRoot->viewport()->setAutoFillBackground(false);
+        scrollRoot->setWidget(central);
+        setCentralWidget(scrollRoot);
+        setMinimumSize(640, 420);  // deja achicar la ventana para pantallas pequeñas
         // quita del todo las barras de Prism (noticias, instancia, superior) para que no vuelvan al restaurar la ventana
         for (QToolBar* tb : { static_cast<QToolBar*>(ui->mainToolBar), static_cast<QToolBar*>(ui->instanceToolBar),
                               static_cast<QToolBar*>(ui->newsToolBar) }) {
@@ -516,7 +526,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->menuBar->hide();
         if (m_shell)
             m_shell->selectionChanged();
-        resize(qMax(width(), 1180), qMax(height(), 760));
+        // tamaño inicial cómodo, pero nunca más grande que la pantalla disponible
+        int w = qMax(width(), 1180);
+        int h = qMax(height(), 760);
+        if (auto* scr = screen()) {
+            const QSize avail = scr->availableSize();
+            w = qMin(w, avail.width());
+            h = qMin(h, avail.height());
+        }
+        resize(w, h);
     }
 }
 
