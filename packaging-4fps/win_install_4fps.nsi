@@ -388,6 +388,11 @@ Section "4fps"
   File "LEEME.txt"
   File "cambios-4fps.patch"
   File "4fps.ico"
+  ; 4fps Client (mod propio, GPL): los jars por versión de Minecraft, para que el
+  ; cliente se instale solo. Las capas/cosméticos de terceros NO van en la pública.
+  SetOutPath $INSTDIR\pack4fps\client
+  File /r "pack4fps\client\*.*"
+  SetOutPath $INSTDIR
 
   ; Write the installation path into the registry
   WriteRegStr HKCU Software\4fps "InstallDir" "$INSTDIR"
@@ -483,6 +488,7 @@ Section "Uninstall"
 
   Delete $INSTDIR\uninstall.exe
 
+  RMDir /r $INSTDIR\pack4fps
   RMDir /r $INSTDIR\iconengines
   RMDir /r $INSTDIR\imageformats
   RMDir /r $INSTDIR\jars

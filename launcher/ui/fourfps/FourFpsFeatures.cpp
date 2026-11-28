@@ -1199,10 +1199,11 @@ AutoRam computeAutoRam(MinecraftInstance* inst)
     int want;
     if (!modded || mods == 0) {
         kind = QObject::tr("vanilla");
-        want = total >= 16 * 1024 ? 3072 : 2048;
+        want = total >= 16 * 1024 ? 4096 : 2048;
     } else if (mods <= 30) {
         kind = QObject::tr("pocos mods (%1)").arg(mods);
-        want = 3072;
+        // escala con la RAM del PC: PCs capaces no se quedan en 3 GB
+        want = total >= 24 * 1024 ? 6144 : total >= 16 * 1024 ? 5120 : total >= 12 * 1024 ? 4096 : 3072;
     } else if (mods <= 100) {
         kind = QObject::tr("modpack mediano (%1 mods)").arg(mods);
         want = total >= 16 * 1024 ? 6144 : 4096;

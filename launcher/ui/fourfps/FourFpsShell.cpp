@@ -5,6 +5,7 @@
 #include <QProgressDialog>
 #include <QButtonGroup>
 #include <QCheckBox>
+#include <QSlider>
 #include <QCursor>
 #include <QFile>
 #include <QFileDialog>
@@ -876,6 +877,45 @@ QWidget* FourFpsShell::buildInstancesPage()
     m_autoRamHint = makeLabel(QString(), QStringLiteral("fpsHint"), m_detailBody);
     m_autoRamHint->setWordWrap(true);
     bv->addWidget(m_autoRamHint);
+    {
+        // Deslizador de RAM: fija los GB directo en el panel. Moverlo apaga la RAM automática.
+        auto* ramRow = new QWidget(m_detailBody);
+        auto* rl = new QHBoxLayout(ramRow);
+        rl->setContentsMargins(0, 0, 0, 2);
+        rl->setSpacing(8);
+        m_ramSliderLabel = makeLabel(tr("RAM"), QStringLiteral("fpsLabel"), ramRow);
+        m_ramSliderLabel->setMinimumWidth(96);
+        rl->addWidget(m_ramSliderLabel);
+        m_ramSlider = new QSlider(Qt::Horizontal, ramRow);
+        m_ramSlider->setObjectName(QStringLiteral("fpsRamSlider"));
+        m_ramSlider->setToolTip(tip(tr("RAM del juego"),
+                                    tr("Arrastra para elegir cuántos GB de RAM darle a Minecraft. Al moverlo se apaga la RAM automática y se queda con lo que elijas.")));
+        const qint64 totalMb = fps::detectHardware().ramMb > 0 ? fps::detectHardware().ramMb : 8192;
+        const qint64 reserve = totalMb <= 8 * 1024 + 512 ? 2048 : 3072;
+        const int maxUnits = int(qMax<qint64>(2, qMin<qint64>(32, (totalMb - reserve) / 512)));  // 1 unidad = 512 MB, tope 16 GB
+        m_ramSlider->setMinimum(2);  // 1 GB
+        m_ramSlider->setMaximum(maxUnits);
+        m_ramSlider->setSingleStep(1);
+        m_ramSlider->setPageStep(2);
+        connect(m_ramSlider, &QSlider::valueChanged, this, [this](int units) {
+            if (m_ramSliderLabel)
+                m_ramSliderLabel->setText(tr("RAM: %1 GB").arg(QString::number(units * 512 / 1024.0, 'g', 2)));
+        });
+        connect(m_ramSlider, &QSlider::sliderReleased, this, [this] {
+            auto* inst = m_hooks.selected();
+            if (!inst)
+                return;
+            const int mb = m_ramSlider->value() * 512;
+            fps::setAutoRamEnabled(inst, false);  // fijar RAM = control manual
+            auto* s = inst->settings();
+            s->set("OverrideMemory", true);
+            s->set("MaxMemAlloc", mb);
+            s->set("MinMemAlloc", qMax(512, qMin(2048, mb / 2)));
+            updateDetail();
+        });
+        rl->addWidget(m_ramSlider, 1);
+        bv->addWidget(ramRow);
+    }
     m_pvpToggle = new QCheckBox(tr("Cliente PvP 4fps"), m_detailBody);
     m_pvpToggle->setObjectName(QStringLiteral("fpsToggle"));
     m_pvpToggle->setToolTip(tip(tr("Cliente PvP 4fps"), tr("Al jugar instala el 4fps Client: editor de HUD (Shift derecho), crosshair, hitboxes y módulos (FPS, CPS, coordenadas, ping, teclas). Aparece en la lista de Mods. Solo en instancias Fabric/Quilt y en versiones con cliente disponible.")));
@@ -1093,6 +1133,14 @@ void FourFpsShell::updateDetail()
     }
     const int mb = sel->settings()->get("MaxMemAlloc").toInt();
     m_detailRam->setText(mb >= 1024 ? QStringLiteral("%1 GB").arg(QString::number(mb / 1024.0, 'g', 2)) : QStringLiteral("%1 MB").arg(mb));
+    if (m_ramSlider) {
+        const int units = qBound(m_ramSlider->minimum(), (mb + 256) / 512, m_ramSlider->maximum());
+        m_ramSlider->blockSignals(true);
+        m_ramSlider->setValue(units);
+        m_ramSlider->blockSignals(false);
+        if (m_ramSliderLabel)
+            m_ramSliderLabel->setText(tr("RAM: %1 GB").arg(QString::number(units * 512 / 1024.0, 'g', 2)));
+    }
     QString java = sel->settings()->get("JavaVersion").toString();
     java = java.section('.', 0, 0) == "1" ? java.section('.', 1, 1) : java.section('.', 0, 0);
     m_detailJava->setText(java.isEmpty() ? tr("Auto") : java);

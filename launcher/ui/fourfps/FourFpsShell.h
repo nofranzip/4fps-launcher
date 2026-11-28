@@ -199,6 +199,8 @@ class FourFpsShell : public QWidget {
     QLabel* m_detailRam = nullptr;
     QCheckBox* m_autoRamToggle = nullptr;
     QLabel* m_autoRamHint = nullptr;
+    class QSlider* m_ramSlider = nullptr;
+    QLabel* m_ramSliderLabel = nullptr;
     QLabel* m_detailJava = nullptr;
     QWidget* m_detailBody = nullptr;
     QCheckBox* m_pvpToggle = nullptr;
