@@ -33,7 +33,8 @@ class QComboBox;
 namespace fps {
 
 // versión de 4fps (se compara con la última release de GitHub)
-inline const char* Version = "1.5.0";
+// La versión real viene de BuildConfig.printableVersionString() (sincronizada con CMake).
+// No hardcodear aquí: antes quedaba clavada y el aviso de actualización se confundía.
 
 // ---------------------------------------------------------------- ajustes
 namespace cfg {
@@ -58,6 +59,7 @@ inline const char* LyricsPosition = "FourFps_LyricsPosition";
 inline const char* LyricsSize = "FourFps_LyricsSize";
 inline const char* BgImage = "FourFps_BgImage";
 inline const char* BgDim = "FourFps_BgDim";
+inline const char* LaunchSound = "FourFps_PlaySound";  // WAV custom al darle a Jugar
 inline const char* UpdateUrl = "FourFps_UpdateUrl";
 inline const char* SeasonalBg = "FourFps_SeasonalBg";
 inline const char* SeasonOverride = "FourFps_SeasonOverride";
@@ -267,6 +269,8 @@ QWidget* buildEventCard(QWidget* parent);
 // color de la interfaz (botones, selección, bordes). El fondo sigue negro.
 void applyAccent(const QColor& preview = QColor());
 void openAccentPicker(QWidget* parent);
+// Reproduce el sonido custom que el usuario puso para el botón de Jugar (si hay uno). WAV.
+void playLaunchSound();
 // panel central con imagen de fondo opcional (el menú y la barra de abajo no cambian)
 QWidget* buildBackgroundHost(QWidget* parent, QWidget* content);
 // aviso de versión nueva (consulta la última release de GitHub)

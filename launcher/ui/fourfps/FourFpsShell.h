@@ -92,7 +92,9 @@ class InstanceCard : public QFrame {
     MinecraftInstance* m_inst;
     QLabel* m_badge;
     PixelBanner* m_banner = nullptr;
+    QPushButton* m_play = nullptr;
     void chooseImage();
+    void refreshRunning();  // refleja en el botón de la tarjeta si su instancia está jugando
 };
 
 class FourFpsShell : public QWidget {

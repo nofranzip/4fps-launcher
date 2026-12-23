@@ -430,6 +430,7 @@ InstanceCard::InstanceCard(MinecraftInstance* inst, QWidget* parent) : QFrame(pa
     auto* play = makeButton(QObject::tr("Jugar"), QString(), true, this);
     play->setText(QStringLiteral("▶  ") + QObject::tr("Jugar"));
     play->setObjectName(QStringLiteral("fpsCardPlay"));
+    m_play = play;
     auto* edit = makeButton(QString(), QStringLiteral("rename"), false, this);
     edit->setObjectName(QStringLiteral("fpsIconButton"));
     edit->setFixedSize(32, 32);
@@ -447,6 +448,22 @@ InstanceCard::InstanceCard(MinecraftInstance* inst, QWidget* parent) : QFrame(pa
 
     connect(play, &QPushButton::clicked, this, [this] { emit this->play(m_inst); });
     connect(edit, &QPushButton::clicked, this, [this] { emit this->edit(m_inst); });
+
+    // el botón de la tarjeta refleja cuando SU instancia está jugando (igual que el de abajo)
+    if (m_inst) {
+        connect(m_inst, &BaseInstance::runningStatusChanged, this, [this](bool) { refreshRunning(); });
+        connect(m_inst, &BaseInstance::launchTaskChanged, this, [this](LaunchTask*) { refreshRunning(); });
+    }
+    refreshRunning();
+}
+
+void InstanceCard::refreshRunning()
+{
+    if (!m_play)
+        return;
+    const bool running = m_inst && m_inst->isRunning();
+    m_play->setText(running ? QStringLiteral("●  ") + QObject::tr("Jugando") : QStringLiteral("▶  ") + QObject::tr("Jugar"));
+    m_play->setEnabled(!running);
 }
 
 void InstanceCard::chooseImage()

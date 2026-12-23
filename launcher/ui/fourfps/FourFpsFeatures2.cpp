@@ -54,6 +54,7 @@
 #include <QVBoxLayout>
 
 #include "Application.h"
+#include "BuildConfig.h"
 #include "BaseInstance.h"
 #include "InstanceList.h"
 #include "minecraft/MinecraftInstance.h"
@@ -61,9 +62,23 @@
 #ifdef Q_OS_WIN
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <mmsystem.h>
 #endif
 
 namespace fps {
+
+// Sonido custom al darle a Jugar. Guardamos un WAV en datos y lo reproducimos async con PlaySound.
+void playLaunchSound()
+{
+    const QString path = setting(cfg::LaunchSound).toString();
+    if (path.isEmpty() || !QFileInfo::exists(path))
+        return;
+#ifdef Q_OS_WIN
+    // SND_ASYNC: no bloquea el lanzamiento. SND_NODEFAULT: si falla, no suena el "ding" de Windows.
+    const std::wstring w = QDir::toNativeSeparators(path).toStdWString();
+    PlaySoundW(w.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+#endif
+}
 
 // ================================================================= Discord Rich Presence (IPC por named pipe)
 DiscordPresence* DiscordPresence::get()
@@ -1134,16 +1149,17 @@ QWidget* buildUpdateBanner(QWidget* parent)
     auto check = [bar, text, url] {
         QNetworkRequest req(QUrl("https://api.github.com/repos/nofranzip/4fps-launcher/releases/latest"));
         req.setRawHeader("Accept", "application/vnd.github+json");
-        req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("4fps-launcher/") + Version);
+        req.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("4fps-launcher/") + BuildConfig.printableVersionString().toLatin1());
         auto* reply = APPLICATION->network()->get(req);
         QObject::connect(reply, &QNetworkReply::finished, bar, [reply, bar, text, url] {
             reply->deleteLater();
             const auto o = QJsonDocument::fromJson(reply->readAll()).object();
             const QString tag = o.value("tag_name").toString();
-            if (tag.isEmpty() || cmpVer(tag, QString::fromLatin1(Version)) <= 0)
+            const QString mine = BuildConfig.printableVersionString();
+            if (tag.isEmpty() || cmpVer(tag, mine) <= 0)
                 return;
             // el botón "Descargar" siempre abre la página de descargas de 4fps, no el GitHub
-            text->setText(QObject::tr("Hay una versión nueva de 4fps (%1). Tú tienes la %2. Descárgala desde la página del launcher.").arg(tag, QString::fromLatin1(Version)));
+            text->setText(QObject::tr("Hay una versión nueva de 4fps (%1). Tú tienes la %2. Descárgala desde la página del launcher.").arg(tag, mine));
             bar->show();
         });
     };
@@ -1379,6 +1395,55 @@ void openAccentPicker(QWidget* parent)
     dimRow->addWidget(dim, 1);
     bgv->addLayout(dimRow);
     v->addWidget(bgBox);
+    // sonido custom al darle a Jugar
+    auto* sndBox = new QFrame(&dlg);
+    auto* sndv = new QVBoxLayout(sndBox);
+    sndv->setContentsMargins(0, 8, 0, 0);
+    sndv->addWidget(new QLabel(QObject::tr("<b>Sonido al jugar</b> (suena al darle al botón Jugar; archivos .wav)"), sndBox));
+    auto* sndRow = new QHBoxLayout();
+    auto* sndName = new QLabel(sndBox);
+    auto* sndTest = new QPushButton(QObject::tr("Probar"), sndBox);
+    auto* sndPick = new QPushButton(QObject::tr("Elegir sonido..."), sndBox);
+    auto* sndClear = new QPushButton(QObject::tr("Quitar"), sndBox);
+    sndRow->addWidget(sndName, 1);
+    sndRow->addWidget(sndTest);
+    sndRow->addWidget(sndPick);
+    sndRow->addWidget(sndClear);
+    sndv->addLayout(sndRow);
+    v->addWidget(sndBox);
+    auto soundPath = std::make_shared<QString>(setting(cfg::LaunchSound).toString());
+    auto refreshSndName = [sndName, soundPath, sndClear, sndTest] {
+        const bool has = !soundPath->isEmpty();
+        sndName->setText(has ? QObject::tr("Sonido elegido") : QObject::tr("Sin sonido"));
+        sndClear->setEnabled(has);
+        sndTest->setEnabled(has);
+    };
+    refreshSndName();
+    QObject::connect(sndPick, &QPushButton::clicked, &dlg, [&dlg, soundPath, refreshSndName] {
+        const QString f = QFileDialog::getOpenFileName(&dlg, QObject::tr("Sonido al jugar"),
+                                                       QStandardPaths::writableLocation(QStandardPaths::MusicLocation),
+                                                       QObject::tr("Sonido (*.wav)"));
+        if (f.isEmpty())
+            return;
+        const QString target = APPLICATION->dataRoot() + "/sonido-jugar.wav";
+        QFile::remove(target);
+        if (!QFile::copy(f, target)) {
+            QMessageBox::warning(&dlg, QObject::tr("Sonido"), QObject::tr("No se pudo copiar ese archivo."));
+            return;
+        }
+        *soundPath = target;
+        refreshSndName();
+    });
+    QObject::connect(sndTest, &QPushButton::clicked, &dlg, [soundPath] {
+        const QString prev = setting(cfg::LaunchSound).toString();
+        setSettingQuiet(cfg::LaunchSound, *soundPath);
+        playLaunchSound();
+        setSettingQuiet(cfg::LaunchSound, prev);
+    });
+    QObject::connect(sndClear, &QPushButton::clicked, &dlg, [soundPath, refreshSndName] {
+        soundPath->clear();
+        refreshSndName();
+    });
     if (liteMode()) {
         // PC de 8 GB o menos: solo los colores predeterminados (la rueda y la imagen de fondo gastan más)
         wheel->hide();
@@ -1484,6 +1549,7 @@ void openAccentPicker(QWidget* parent)
     if (result == QDialog::Accepted) {
         setSettingQuiet(cfg::Accent, current->name());
         setSettingQuiet(cfg::BgImage, *bgPath);
+        setSettingQuiet(cfg::LaunchSound, *soundPath);
     } else {
         // cancelar: vuelve el color y el fondo de antes
         setSettingQuiet(cfg::BgImage, oldBg);

@@ -305,8 +305,10 @@ void FourFpsShell::launchSelected()
     if (!inst->isRunning() && !fps::confirmLaunch(this, inst))
         return;
     m_currentServer.clear();
-    if (!inst->isRunning())
+    if (!inst->isRunning()) {
+        fps::playLaunchSound();  // sonido custom al jugar (si el usuario puso uno en Color y fondo)
         watchLaunch(inst);
+    }
     if (inst->isRunning() || (!pvpSupported(inst) && !sharedCapesSupported(inst))) {
         m_hooks.launch();
         return;

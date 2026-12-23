@@ -1258,6 +1258,9 @@ target_link_libraries(Launcher_logic
     BuildConfig
     Qt${QT_VERSION_MAJOR}::Widgets
 )
+if(WIN32)
+    target_link_libraries(Launcher_logic winmm)  # PlaySound: sonido custom al jugar
+endif()
 
 if(TARGET PkgConfig::libqrencode)
     target_link_libraries(Launcher_logic PkgConfig::libqrencode)
