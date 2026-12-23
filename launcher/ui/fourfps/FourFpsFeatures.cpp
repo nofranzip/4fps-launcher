@@ -237,8 +237,8 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent)
     m_chatSize->setCurrentIndex(qBound(0, setting(cfg::StreamChatSize).toInt(), 2));
     gchf->addRow(tr("Tamaño"), m_chatSize);
     v->addWidget(gch);
-    // visible solo con "Modo stream" activo; al apagar Modo stream, apaga también el chat
-    // (fix: antes el chat quedaba corriendo sin poder quitarlo porque el panel se ocultaba)
+    // visible solo con "Modo stream"; el chat depende de ese modo (ver applyFeatureSettings), así que
+    // apagarlo aquí o en el botón de la barra de abajo también quita el chat
     QCheckBox* streamBox = nullptr;
     for (const auto& c : m_checks)
         if (qstrcmp(c.first, cfg::StreamMode) == 0) {
@@ -246,14 +246,7 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent)
             break;
         }
     if (streamBox) {
-        connect(streamBox, &QCheckBox::toggled, gch, [this, gch](bool on) {
-            gch->setVisible(on);
-            if (!on && m_chatOn && m_chatOn->isChecked()) {
-                m_chatOn->setChecked(false);
-                setSettingQuiet(cfg::StreamChat, false);
-                ChatService::get()->stop();
-            }
-        });
+        connect(streamBox, &QCheckBox::toggled, gch, &QWidget::setVisible);
         gch->setVisible(streamBox->isChecked());
     }
 

@@ -820,6 +820,8 @@ SET(LAUNCHER_SOURCES
     ui/fourfps/FourFpsFeatures.cpp
     ui/fourfps/FourFpsFeatures2.cpp
     ui/fourfps/FourFpsChat.cpp
+    ui/fourfps/FourFpsAnim.h
+    ui/fourfps/FourFpsAnim.cpp
     ui/fourfps/SkinRender.h
     ui/fourfps/SkinRender.cpp
     ui/InstanceWindow.h

@@ -197,8 +197,8 @@ void ChatService::stop()
 void ChatService::restart()
 {
     stop();
-    if (enabled(cfg::StreamChat))
-        start();  // relee plataforma/canal/posición de los ajustes; solo arranca si está activado
+    if (streamMode() && enabled(cfg::StreamChat))
+        start();  // relee los ajustes; solo arranca con Modo stream y el chat activados
 }
 
 // ---------------------------------------------------------------- Twitch (IRC anónimo)

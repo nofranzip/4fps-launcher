@@ -157,21 +157,23 @@ jobs:
           azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # Publica el instalador en la rama 'dist' para poder entregarlo por git (sin pasar por el host de artefactos)
-      - name: Publicar instalador a rama dist
+      # Los instaladores se arman con packaging-4fps/*.nsi; aquí se publican los binarios que necesitan
+      - name: Publicar binarios en rama dist
         if: ${{ runner.os == 'Windows' }}
         shell: bash
         env:
           GH_TOKEN_PUSH: ${{ github.token }}
         run: |
           set -e
-          test -f 4fps-Setup.exe
-          rm -rf /tmp/distrepo && mkdir /tmp/distrepo && cd /tmp/distrepo
+          test -f install/4fps.exe
+          rm -rf /tmp/distrepo && mkdir /tmp/distrepo
+          (cd install && 7z a -mx=7 -bso0 "$GITHUB_WORKSPACE/4fps-win64.7z" .)
+          mv "$GITHUB_WORKSPACE/4fps-win64.7z" /tmp/distrepo/
+          cd /tmp/distrepo
           git init -q
           git config user.name "4fps-ci"
           git config user.email "ci@4fps.local"
           git checkout -q --orphan dist
-          cp "$GITHUB_WORKSPACE/4fps-Setup.exe" .
-          git add 4fps-Setup.exe
-          git commit -qm "4fps-Setup.exe ${{ steps.short-version.outputs.version }}"
+          git add 4fps-win64.7z
+          git commit -qm "Binarios Windows ${{ steps.short-version.outputs.version }}"
           git push -f "https://x-access-token:${GH_TOKEN_PUSH}@github.com/${GITHUB_REPOSITORY}.git" dist

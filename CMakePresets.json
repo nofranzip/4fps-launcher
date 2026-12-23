@@ -25,7 +25,7 @@
                 "default"
             ],
             "cacheVariables": {
-                "Launcher_BUILD_ARTIFACT": "$penv{ARTIFACT_NAME}",
+                "Launcher_BUILD_ARTIFACT": "",
                 "Launcher_BUILD_PLATFORM": "$penv{BUILD_PLATFORM}",
                 "Launcher_WARNING_AS_ERROR": "OFF"
             }

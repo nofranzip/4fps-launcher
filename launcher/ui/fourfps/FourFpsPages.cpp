@@ -1254,6 +1254,9 @@ void FourFpsShell::refreshSkins()
     }
     m_skinsSubtitle->setText(tr("Cambia tu skin y tu capa. Se aplica a la cuenta %1.").arg(account->profileName()));
     auto* dlg = new SkinManageDialog(m_skinsHost->parentWidget(), account);
+    // Va incrustado en la página: no puede seguir siendo modal. Desde que la ventana tiene scroll (1.5.4)
+    // el panel usa una ventana nativa propia y, al recrearlo tras "OK", bloqueaba todo el launcher.
+    dlg->setWindowModality(Qt::NonModal);
     dlg->setWindowFlags(Qt::Widget);
     dlg->setObjectName(QStringLiteral("fpsSkinPanel"));
     connect(dlg, &QDialog::finished, this, [this] {

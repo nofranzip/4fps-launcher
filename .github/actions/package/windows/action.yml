@@ -127,14 +127,6 @@ runs:
 
         Get-ChildItem ${{ env.INSTALL_PORTABLE_DIR }} -Recurse | ForEach FullName | Resolve-Path -Relative | %{ $_.TrimStart('.\') } | %{ $_.TrimStart('${{ env.INSTALL_PORTABLE_DIR }}') } | %{ $_.TrimStart('\') } | Out-File -FilePath ${{ env.INSTALL_DIR }}/manifest.txt
 
-    - name: Package (installer)
-      shell: pwsh
-      env:
-        INSTALL_DIR: install
-      run: |
-        # Instalador 4fps propio (simple y robusto): empaqueta la carpeta install/ en 4fps-Setup.exe
-        makensis -DSRC="${{ github.workspace }}\${{ env.INSTALL_DIR }}" -DSETUP_OUT="${{ github.workspace }}\4fps-Setup.exe" "${{ github.workspace }}\packaging-4fps\ci_setup.nsi"
-
     - name: Sign installer
       if: ${{ env.CI_HAS_ACCESS_TO_AZURE != '' && inputs.azure-client-id != '' }}
       uses: azure/artifact-signing-action@v2
@@ -174,8 +166,3 @@ runs:
         name: PrismLauncher-${{ inputs.artifact-name }}-Portable-${{ inputs.version }}-${{ inputs.build-type }}
         path: install-portable/**
 
-    - name: Upload installer
-      uses: actions/upload-artifact@v7
-      with:
-        name: 4fps-Setup-${{ inputs.version }}-${{ inputs.build-type }}
-        path: 4fps-Setup.exe

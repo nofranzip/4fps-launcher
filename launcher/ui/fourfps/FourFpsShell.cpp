@@ -1,5 +1,6 @@
 // 4fps - interfaz principal personalizada (basada en Prism Launcher, GPL-3.0)
 #include "FourFpsShell.h"
+#include "FourFpsAnim.h"
 
 #include <QApplication>
 #include <QProgressDialog>
@@ -533,6 +534,11 @@ FourFpsShell::FourFpsShell(FourFpsHooks hooks, QWidget* parent) : QWidget(parent
     h->setContentsMargins(0, 0, 0, 0);
     h->setSpacing(0);
     h->addWidget(buildSidebar());
+    if (!fps::liteMode())
+        fps::installButtonAnimations(this, [] {
+            const QColor c(fps::setting(fps::cfg::Accent).toString());
+            return c.isValid() ? c : QColor(Qt::white);
+        });
 
     auto* right = new QWidget(this);
     auto* rv = new QVBoxLayout(right);
@@ -757,7 +763,10 @@ void FourFpsShell::ensurePage(int i)
 void FourFpsShell::showPage(int i)
 {
     ensurePage(i);
+    const bool changed = m_stack->currentIndex() != i;
     m_stack->setCurrentIndex(i);
+    if (changed && i != 6 && !fps::liteMode())  // skins lleva vista 3D nativa: no se desliza
+        fps::slideIn(m_stack->currentWidget());
     const int nav = i == 7 ? 6 : i == 8 ? 7 : i == 9 ? 8 : i;
     if (nav >= 0 && nav < m_navButtons.size())
         m_navButtons[nav]->setChecked(true);
@@ -1637,7 +1646,7 @@ void FourFpsShell::applyFeatureSettings()
     else if (!lyrics && ls->running())
         ls->stop();
     // chat del stream sobre el juego
-    const bool streamChat = fps::enabled(fps::cfg::StreamChat);
+    const bool streamChat = fps::streamMode() && fps::enabled(fps::cfg::StreamChat);  // sin Modo stream no hay chat
     auto* cs = fps::ChatService::get();
     if (streamChat && !cs->running())
         cs->start();
