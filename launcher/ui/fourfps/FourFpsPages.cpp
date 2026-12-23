@@ -608,7 +608,7 @@ void FourFpsShell::refreshMods()
         m_modsInstance = inst;
         connect(model, &ResourceFolderModel::updateFinished, this, &FourFpsShell::refreshMods, Qt::UniqueConnection);
         // los datos de cada mod (nombre, icono) se leen en segundo plano: refresca cuando lleguen
-        connect(model, &QAbstractItemModel::dataChanged, this, [this, model] {
+        connect(model, &QAbstractItemModel::dataChanged, this, [this] {
             if (m_modsRefreshQueued || m_modsInstance != m_hooks.selected())
                 return;
             m_modsRefreshQueued = true;

@@ -558,8 +558,8 @@ void MainWindow::retranslateUi()
             m_shell->selectionChanged();
     } else {
         m_statusLeft->setText(tr("No instance selected"));
-    if (m_shell)
-        m_shell->selectionChanged();
+        if (m_shell)
+            m_shell->selectionChanged();
         m_nameLabel->setText(tr("No Instance Selected"));
     }
 
