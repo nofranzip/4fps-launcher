@@ -95,6 +95,11 @@ void registerSettings()
     reg(cfg::BgImage, QString());
     reg(cfg::BgDim, 55);
     reg(cfg::LaunchSound, QString());
+    reg(cfg::StreamChat, false);
+    reg(cfg::StreamChatPlatform, QStringLiteral("twitch"));
+    reg(cfg::StreamChatName, QString());
+    reg(cfg::StreamChatPosition, QStringLiteral("arriba-derecha"));
+    reg(cfg::StreamChatSize, 1);
     reg(cfg::UpdateUrl, QStringLiteral("https://claude.ai/artifact/SWQVxU8a1nnGUGHCYaoCpb"));  // página de descargas del launcher
     reg(cfg::SeasonalBg, true);
     reg(cfg::SeasonOverride, QStringLiteral("auto"));
@@ -199,6 +204,59 @@ SettingsPage::SettingsPage(QWidget* parent) : QWidget(parent)
     gcv->addWidget(pick);
     v->addWidget(gc);
 
+    // panel del chat del stream: aparece cuando "Modo stream" está activo
+    auto* gch = new QGroupBox(tr("Chat del stream en el juego"), host);
+    m_chatPanel = gch;
+    auto* gchf = new QFormLayout(gch);
+    auto* chatHint = new QLabel(tr("Muestra el chat de tu canal encima del juego. Solo pon el nombre del canal."), gch);
+    chatHint->setWordWrap(true);
+    gchf->addRow(chatHint);
+    m_chatOn = new QCheckBox(tr("Mostrar el chat sobre el juego"), gch);
+    m_chatOn->setChecked(setting(cfg::StreamChat).toBool());
+    gchf->addRow(m_chatOn);
+    m_chatPlatform = new QComboBox(gch);
+    m_chatPlatform->addItem(QStringLiteral("Twitch"), QStringLiteral("twitch"));
+    m_chatPlatform->addItem(tr("Kick (pronto)"), QStringLiteral("kick"));
+    m_chatPlatform->addItem(tr("YouTube (pronto)"), QStringLiteral("youtube"));
+    m_chatPlatform->setCurrentIndex(qMax(0, m_chatPlatform->findData(setting(cfg::StreamChatPlatform).toString())));
+    gchf->addRow(tr("Plataforma"), m_chatPlatform);
+    m_chatName = new QLineEdit(setting(cfg::StreamChatName).toString(), gch);
+    m_chatName->setPlaceholderText(tr("nombre de tu canal"));
+    gchf->addRow(tr("Nombre del canal"), m_chatName);
+    m_chatPos = new QComboBox(gch);
+    const QList<QPair<QString, QString>> cpos = { { "arriba-derecha", tr("Arriba a la derecha") },
+                                                  { "arriba-izquierda", tr("Arriba a la izquierda") },
+                                                  { "abajo-derecha", tr("Abajo a la derecha") },
+                                                  { "abajo-izquierda", tr("Abajo a la izquierda") } };
+    for (const auto& pr : cpos)
+        m_chatPos->addItem(pr.second, pr.first);
+    m_chatPos->setCurrentIndex(qMax(0, m_chatPos->findData(setting(cfg::StreamChatPosition).toString())));
+    gchf->addRow(tr("Posición"), m_chatPos);
+    m_chatSize = new QComboBox(gch);
+    m_chatSize->addItems({ tr("Chico"), tr("Mediano"), tr("Grande") });
+    m_chatSize->setCurrentIndex(qBound(0, setting(cfg::StreamChatSize).toInt(), 2));
+    gchf->addRow(tr("Tamaño"), m_chatSize);
+    v->addWidget(gch);
+    // visible solo con "Modo stream" activo; al apagar Modo stream, apaga también el chat
+    // (fix: antes el chat quedaba corriendo sin poder quitarlo porque el panel se ocultaba)
+    QCheckBox* streamBox = nullptr;
+    for (const auto& c : m_checks)
+        if (qstrcmp(c.first, cfg::StreamMode) == 0) {
+            streamBox = c.second;
+            break;
+        }
+    if (streamBox) {
+        connect(streamBox, &QCheckBox::toggled, gch, [this, gch](bool on) {
+            gch->setVisible(on);
+            if (!on && m_chatOn && m_chatOn->isChecked()) {
+                m_chatOn->setChecked(false);
+                setSettingQuiet(cfg::StreamChat, false);
+                ChatService::get()->stop();
+            }
+        });
+        gch->setVisible(streamBox->isChecked());
+    }
+
     auto* g2 = new QGroupBox(tr("Mis servidores (portada)"), host);
     auto* g2v = new QVBoxLayout(g2);
     auto* hint = new QLabel(tr("Uno por línea, como  Nombre|direccion  . Agrega |evento al final si el server solo abre en eventos (ej: Permaquistán|permaquistan.serverprism.online|evento)"), g2);
@@ -264,6 +322,15 @@ bool SettingsPage::apply()
     s->set(cfg::LyricsPosition, m_lyricsPos->currentData().toString());
     s->set(cfg::LyricsSize, m_lyricsSize->currentIndex());
     s->set(cfg::SeasonOverride, m_season->currentData().toString());
+    // chat del stream
+    if (m_chatOn) {
+        s->set(cfg::StreamChat, m_chatOn->isChecked());
+        s->set(cfg::StreamChatPlatform, m_chatPlatform->currentData().toString());
+        s->set(cfg::StreamChatName, m_chatName->text().trimmed());
+        s->set(cfg::StreamChatPosition, m_chatPos->currentData().toString());
+        s->set(cfg::StreamChatSize, m_chatSize->currentIndex());
+        ChatService::get()->restart();  // toma el nombre/posición nuevos; solo arranca si está activado
+    }
     emit Bus::get()->settingsChanged();
     return true;
 }

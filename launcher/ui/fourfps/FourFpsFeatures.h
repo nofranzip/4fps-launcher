@@ -60,6 +60,12 @@ inline const char* LyricsSize = "FourFps_LyricsSize";
 inline const char* BgImage = "FourFps_BgImage";
 inline const char* BgDim = "FourFps_BgDim";
 inline const char* LaunchSound = "FourFps_PlaySound";  // WAV custom al darle a Jugar
+// Chat del stream sobre el juego (modo stream)
+inline const char* StreamChat = "FourFps_StreamChat";              // on/off
+inline const char* StreamChatPlatform = "FourFps_StreamChatPlat";  // twitch / kick / youtube
+inline const char* StreamChatName = "FourFps_StreamChatName";      // nombre del canal
+inline const char* StreamChatPosition = "FourFps_StreamChatPos";   // esquina
+inline const char* StreamChatSize = "FourFps_StreamChatSize";      // 0 chico / 1 mediano / 2 grande
 inline const char* UpdateUrl = "FourFps_UpdateUrl";
 inline const char* SeasonalBg = "FourFps_SeasonalBg";
 inline const char* SeasonOverride = "FourFps_SeasonOverride";
@@ -111,6 +117,13 @@ class SettingsPage : public QWidget, public BasePage {
     QComboBox* m_lyricsPos = nullptr;
     QComboBox* m_lyricsSize = nullptr;
     QComboBox* m_season = nullptr;
+    // chat del stream (panel que aparece al activar Modo stream)
+    QWidget* m_chatPanel = nullptr;
+    QCheckBox* m_chatOn = nullptr;
+    QComboBox* m_chatPlatform = nullptr;
+    QLineEdit* m_chatName = nullptr;
+    QComboBox* m_chatPos = nullptr;
+    QComboBox* m_chatSize = nullptr;
 };
 
 // ---------------------------------------------------------------- ping de servidores (Server List Ping)
@@ -258,6 +271,33 @@ class LyricsService : public QObject {
     qint64 m_lastReportWall = 0;
     double m_lastReportPos = 0;
     QByteArray m_buf;
+    QWidget* m_overlay = nullptr;
+};
+
+// Chat del stream pintado sobre el juego (overlay transparente del launcher). Solo con el nombre del canal.
+// Twitch: IRC anónimo. Kick/YouTube: etapas siguientes.
+class ChatService : public QObject {
+    Q_OBJECT
+   public:
+    static ChatService* get();
+    void start();
+    void stop();
+    void restart();  // relee plataforma/canal de los ajustes y reconecta; arranca solo si StreamChat está ON
+    bool running() const { return m_running; }
+    void reposition();  // recoloca el overlay según los ajustes
+
+   private:
+    explicit ChatService(QObject* parent = nullptr);
+    void connectTwitch(const QString& channel);
+    void connectKick(const QString& channel);
+    void connectYouTube(const QString& channel);
+    void pushMessage(const QString& user, const QString& text, unsigned int color);
+    void teardownSource();
+
+    bool m_running = false;
+    QTcpSocket* m_twitch = nullptr;
+    QByteArray m_twitchBuf;
+    QString m_channel, m_platform;
     QWidget* m_overlay = nullptr;
 };
 

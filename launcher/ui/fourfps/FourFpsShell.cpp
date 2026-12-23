@@ -1636,6 +1636,13 @@ void FourFpsShell::applyFeatureSettings()
         ls->start();
     else if (!lyrics && ls->running())
         ls->stop();
+    // chat del stream sobre el juego
+    const bool streamChat = fps::enabled(fps::cfg::StreamChat);
+    auto* cs = fps::ChatService::get();
+    if (streamChat && !cs->running())
+        cs->start();
+    else if (!streamChat && cs->running())
+        cs->stop();
     if (m_galleryNav)
         m_galleryNav->setVisible(fps::enabled(fps::cfg::Gallery));
     rebuildAccounts();
