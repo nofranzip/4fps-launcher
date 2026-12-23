@@ -383,7 +383,11 @@ Section "4fps"
   File /r "platforms"
   File /r "styles"
   File /nonfatal /r "tls"
-  File /r "networkinformation"
+  ; el plugin de red de versiones viejas (otro Qt/compilador) no debe quedar mezclado
+  RMDir /r "$INSTDIR\networkinformation"
+  File /nonfatal /r "networkinformation"
+  File "qt.conf"
+  File "qtlogging.ini"
   File "LICENSE.txt"
   File "LEEME.txt"
   File "cambios-4fps.patch"
@@ -495,6 +499,9 @@ Section "Uninstall"
   RMDir /r $INSTDIR\platforms
   RMDir /r $INSTDIR\styles
   RMDir /r $INSTDIR\tls
+  RMDir /r $INSTDIR\networkinformation
+  Delete $INSTDIR\qt.conf
+  Delete $INSTDIR\qtlogging.ini
 
   Delete "$SMPROGRAMS\4fps.lnk"
   Delete "$DESKTOP\4fps.lnk"
