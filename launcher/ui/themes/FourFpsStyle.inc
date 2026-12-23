@@ -38,16 +38,17 @@ QPushButton {
     background-color: #ffffff;
     color: #0d0d0e;
     border: 1px solid #ffffff;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 7px 16px;
     font-weight: 600;
 }
 QPushButton:hover {
-    background-color: #e4e4e7;
-    border-color: #e4e4e7;
+    background-color: #f4f4f5;
+    border-color: #f4f4f5;
 }
 QPushButton:pressed {
     background-color: #d4d4d8;
+    border-color: #d4d4d8;
 }
 QPushButton:disabled {
     background-color: #2c2c31;
@@ -252,15 +253,17 @@ QFrame#fpsCard:hover { border-color: #52525b; }
 QFrame#fpsCard[selected="true"] { border: 2px solid #ffffff; }
 QPushButton#fpsAddCard { background-color: transparent; color: #a1a1aa; border: 1px dashed #3a3a40; border-radius: 10px; font-size: 10.5pt; }
 QPushButton#fpsAddCard:hover { color: #ffffff; border-color: #71717a; }
-QPushButton#fpsPrimary, QPushButton#fpsCardPlay { background-color: #ffffff; color: #0d0d0e; border: 1px solid #ffffff; border-radius: 6px; padding: 8px 16px; font-weight: 600; }
-QPushButton#fpsPrimary:hover, QPushButton#fpsCardPlay:hover { background-color: #e4e4e7; }
-QPushButton#fpsCardPlay { padding: 6px 10px; }
+QPushButton#fpsPrimary, QPushButton#fpsCardPlay { background-color: #ffffff; color: #0d0d0e; border: 1px solid #ffffff; border-radius: 8px; padding: 8px 16px; font-weight: 700; }
+QPushButton#fpsPrimary:hover, QPushButton#fpsCardPlay:hover { background-color: #f4f4f5; border-color: #f4f4f5; }
+QPushButton#fpsPrimary:pressed, QPushButton#fpsCardPlay:pressed { background-color: #d4d4d8; border-color: #d4d4d8; }
+QPushButton#fpsCardPlay { padding: 7px 10px; }
 QPushButton#fpsOutline, QPushButton#fpsRowButton { background-color: transparent; color: #f4f4f5; border: 1px solid #3a3a40; border-radius: 6px; padding: 8px 16px; font-weight: 500; }
 QPushButton#fpsRowButton { text-align: left; padding: 8px 12px; }
 QPushButton#fpsOutline:hover, QPushButton#fpsRowButton:hover { background-color: #232327; border-color: #52525b; }
-QPushButton#fpsIconButton { background-color: transparent; color: #f4f4f5; border: 1px solid #3a3a40; border-radius: 6px; padding: 0; font-size: 14pt; font-weight: 700; }
+QPushButton#fpsIconButton { background-color: transparent; color: #f4f4f5; border: 1px solid #3a3a40; border-radius: 8px; padding: 0; font-size: 14pt; font-weight: 700; }
 QPushButton#fpsIconButtonFlat { background-color: transparent; border: none; padding: 0; }
-QPushButton#fpsIconButton:hover, QPushButton#fpsIconButtonFlat:hover { background-color: #232327; }
+QPushButton#fpsIconButton:hover, QPushButton#fpsIconButtonFlat:hover { background-color: #26262c; border-color: #52525b; }
+QPushButton#fpsIconButton:pressed { background-color: #1a1a1e; }
 QPushButton#fpsChip { background-color: transparent; color: #a1a1aa; border: 1px solid #2c2c31; border-radius: 14px; padding: 6px 14px; font-weight: 500; }
 QPushButton#fpsChip:hover { color: #ffffff; }
 QPushButton#fpsChip:checked { background-color: #ffffff; color: #0d0d0e; border-color: #ffffff; font-weight: 700; }
